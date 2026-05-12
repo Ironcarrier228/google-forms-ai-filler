@@ -2,6 +2,14 @@
 
 Автоматическое заполнение Google-форм с использованием **Groq AI** для генерации осмысленных ответов.
 
+## ✨ Особенности версии 2.0
+
+- 🎨 **Красивый цветной вывод** логов в консоль
+- 🔐 **Поддержка переменных окружения** через `.env` файл
+- 📝 **Улучшенная обработка ошибок** с подробным логированием
+- 🧹 **Чистый код** с docstrings и type hints
+- ⚡ **Гибкая конфигурация** через класс Config
+
 ## ⚡ Быстрый старт
 
 ### 1. Установка зависимостей
@@ -10,31 +18,66 @@
 pip install -r requirements.txt
 ```
 
-### 2. Запуск скрипта
+### 2. Настройка переменных окружения
+
+Скопируйте файл `.env.example` в `.env` и заполните своими значениями:
+
+```bash
+cp .env.example .env
+```
+
+Откройте `.env` и укажите ваш API ключ:
+
+```ini
+GROQ_API_KEY=your_actual_groq_api_key_here
+FORM_URL=https://docs.google.com/forms/d/e/...
+```
+
+### 3. Запуск скрипта
 
 ```bash
 python google_form_ai_filler.py
 ```
 
-## ⚙️ Настройки
+## ⚙️ Конфигурация
 
-Откройте файл `google_form_ai_filler.py` и измените параметры в секции **НАСТРОЙКИ**:
+### Через переменные окружения (рекомендуется)
 
-```python
+Создайте файл `.env` в корне проекта:
+
+```ini
 # Groq API ключ (получите на https://console.groq.com/keys)
-GROQ_API_KEY = "YOUR_GROQ_API_KEY_HERE"
+GROQ_API_KEY=gsk_xxxxxxxxxxxxxx
 
 # URL Google-формы
-FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdawgsAEzFQXsQGG-asIg3BsTaDj4CJEpIFElLDmWzuDhHKGA/viewform"
+FORM_URL=https://docs.google.com/forms/d/e/...
 
 # Модель Groq: llama-3.1-8b-instant (быстрая), mixtral-8x7b-32768 (умнее)
-GROQ_MODEL = "llama-3.1-8b-instant"
+GROQ_MODEL=llama-3.1-8b-instant
 
 # Количество заполнений формы
-SUBMISSIONS_COUNT = 1
+SUBMISSIONS_COUNT=1
 
 # Задержка между заполнениями (секунды)
-DELAY_BETWEEN_SUBMISSIONS = 5
+DELAY_BETWEEN_SUBMISSIONS=5
+
+# Режим headless (скрытый браузер): true/false
+HEADLESS=false
+
+# Таймаут ожидания элементов (секунды)
+WAIT_TIMEOUT=15
+
+# Пауза после загрузки формы (секунды)
+FORM_LOAD_DELAY=2
+```
+
+### Через экспорт в shell
+
+```bash
+export GROQ_API_KEY="your_api_key"
+export FORM_URL="https://..."
+export SUBMISSIONS_COUNT=5
+python google_form_ai_filler.py
 ```
 
 ## 🎯 Поддерживаемые типы полей
@@ -51,7 +94,7 @@ DELAY_BETWEEN_SUBMISSIONS = 5
 
 ## 🔧 Как это работает
 
-1. **Selenium** открывает форму в headless-режиме Chrome
+1. **Selenium** открывает форму в браузере Chrome
 2. Скрипт сканирует все поля формы и определяет их типы
 3. Для каждого поля **Groq AI** генерирует осмысленный ответ на основе вопроса
 4. Скрипт заполняет поле соответствующим методом
@@ -60,43 +103,82 @@ DELAY_BETWEEN_SUBMISSIONS = 5
 ## 📝 Примеры использования
 
 ### Однократное заполнение
-```python
-SUBMISSIONS_COUNT = 1
+
+```bash
+SUBMISSIONS_COUNT=1
 ```
 
 ### 10 заполнений с паузой 10 секунд
-```python
-SUBMISSIONS_COUNT = 10
-DELAY_BETWEEN_SUBMISSIONS = 10
+
+```bash
+SUBMISSIONS_COUNT=10
+DELAY_BETWEEN_SUBMISSIONS=10
 ```
 
 ### Использование более умной модели
-```python
-GROQ_MODEL = "mixtral-8x7b-32768"  # Больше токенов, умнее ответы
+
+```bash
+GROQ_MODEL=mixtral-8x7b-32768  # Больше токенов, умнее ответы
+```
+
+### Скрытый режим (без окна браузера)
+
+```bash
+HEADLESS=true
+```
+
+## 🛠️ Troubleshooting
+
+### Ошибка "No module named 'selenium'"
+
+```bash
+pip install -r requirements.txt
+```
+
+### Ошибка Groq API
+
+- Проверьте API ключ в `.env` файле
+- Убедитесь, что есть доступные токены в аккаунте Groq
+- Проверьте лимиты API
+
+### Форма не заполняется
+
+- Откройте форму в браузере вручную и проверьте доступность
+- Некоторые формы требуют авторизации Google
+- Попробуйте увеличить `WAIT_TIMEOUT`
+
+### Блокировка со стороны Google
+
+- Уменьшите количество заполнений
+- Увеличьте задержку между запросами
+- Используйте режим с видимым браузером (`HEADLESS=false`)
+
+## 📄 Структура проекта
+
+```
+├── google_form_ai_filler.py   # Основной скрипт
+├── requirements.txt           # Зависимости Python
+├── .env.example              # Шаблон переменных окружения
+├── .env                      # Ваши переменные (не коммитить!)
+├── .gitignore                # Игнорируемые файлы
+├── README.md                 # Документация
+└── LICENSE                   # Лицензия
 ```
 
 ## ⚠️ Важные замечания
 
 - **Не злоупотребляйте** частыми запросами к одной форме
 - Google может блокировать подозрительную активность
-- Для обхода защиты можно отключить `headless` режим в настройках браузера
 - Убедитесь, что API ключ Groq активен и имеет лимиты
-
-## 🛠️ Troubleshooting
-
-### Ошибка "No module named 'selenium'"
-```bash
-pip install selenium
-```
-
-### Ошибка Groq API
-- Проверьте API ключ
-- Убедитесь, что есть доступные токены в аккаунте Groq
-
-### Форма не заполняется
-- Откройте форму в браузере вручную и проверьте доступность
-- Некоторые формы требуют авторизации Google
+- Используйте на свой страх и риск
 
 ## 📄 Лицензия
 
 MIT License - используйте на свой страх и риск.
+
+## 🤝 Вклад в проект
+
+Принимаются PR с улучшениями:
+- Новые типы полей
+- Улучшенные алгоритмы определения типов
+- Оптимизация работы с API
